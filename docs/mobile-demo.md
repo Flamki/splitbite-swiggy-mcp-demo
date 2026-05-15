@@ -39,9 +39,10 @@ http://YOUR_LAPTOP_LAN_IP:3000
 ## Demo Flow
 
 1. Show the Friday Office Lunch room.
-2. Tap Food and add items as different people.
-3. Tap Cart and show the shared cart changing.
-4. Tap the AI optimizer and apply the suggested saving.
-5. Simulate a late friend joining.
-6. Tap Split and show updated per-person amounts.
-7. Point to the sticky checkout bar for the final Swiggy handoff.
+2. Tap Agent and run the local MCP quickstart flow.
+3. Tap Food and add items as different people.
+4. Tap Cart and show the shared cart changing.
+5. Tap the AI optimizer and apply the suggested saving.
+6. Simulate a late friend joining.
+7. Tap Split and show updated per-person amounts.
+8. Point to the sticky checkout bar for the final Swiggy handoff.

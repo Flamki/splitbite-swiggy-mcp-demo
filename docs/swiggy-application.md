@@ -24,7 +24,7 @@ Once the group finalizes the cart, one designated payer completes checkout throu
 
 - Frontend: Mobile-first Next.js room interface running locally on 127.0.0.1 for prototype review.
 - Realtime: Supabase Realtime or WebSocket room sync for participant, cart, and ready-state updates.
-- Backend: Node.js API layer that stores room state and securely calls Swiggy MCP tools.
+- Backend: Node.js API layer that stores room state and securely calls Swiggy MCP tools through JSON-RPC.
 - AI: OpenAI model used only for optimization, grouping, and recommendation logic.
 - Data handling: Prices, ETAs, restaurant availability, and checkout data are sourced from Swiggy MCP and displayed with Swiggy attribution.
 
@@ -33,6 +33,8 @@ Once the group finalizes the cart, one designated payer completes checkout throu
 - Runs locally on 127.0.0.1 for laptop review.
 - Can be exposed on the same Wi-Fi network for phone testing with `npm run dev:mobile`.
 - Uses mock Swiggy MCP-compatible endpoints until API access is approved.
+- Includes a local Food MCP dev stub at `POST /api/mcp/food`.
+- Demonstrates the quickstart loop: `get_addresses`, `search_restaurants`, `optimize_group_cart`.
 - Demonstrates the final mobile ordering workflow rather than a desktop admin dashboard.
 
 ## Mock MCP Routes
@@ -40,7 +42,20 @@ Once the group finalizes the cart, one designated payer completes checkout throu
 - `GET /api/swiggy-mcp/food/restaurants`
 - `GET /api/swiggy-mcp/food/menu`
 - `GET /api/swiggy-mcp/food/optimize`
+- `GET /api/mcp/food`
+- `POST /api/mcp/food`
 - `GET /api/health`
+
+## Access Form Answers
+
+- Integration name: SplitBite
+- Organization: SplitBite / independent developer prototype
+- Redirect URI: `http://localhost:3000/api/auth/swiggy/callback` for dev; production HTTPS callback after approval.
+- Servers requested: Food first. Instamart later for group groceries.
+- Expected volume: Prototype stage, under 100 orders/day and under 5,000 tool calls/day during staging.
+- Use case: Collaborative group food ordering rooms with AI-assisted cart optimization, one-person Swiggy checkout, and participant-wise bill splitting.
+- Technical contact: use the developer email associated with the Builders Club application.
+- Demo video: record the mobile app flow and Agent tab showing local MCP calls.
 
 ## Security And Privacy
 
@@ -54,9 +69,9 @@ Once the group finalizes the cart, one designated payer completes checkout throu
 ## Demo Script
 
 1. Open the shared room.
-2. Show five participants in Friday Office Lunch.
-3. Add items as different participants.
-4. Apply AI optimizer and show fee savings.
-5. Simulate a late friend joining.
-6. Show instant bill recalculation.
-7. Show one-person Swiggy checkout handoff.
+2. Tap Agent and run the local MCP flow.
+3. Show `get_addresses`, `search_restaurants`, and `optimize_group_cart` succeeding.
+4. Tap Food and add items as different participants.
+5. Tap Cart and apply AI optimizer.
+6. Simulate a late friend joining.
+7. Tap Split and show one-person Swiggy checkout handoff.

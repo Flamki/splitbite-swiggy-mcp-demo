@@ -40,7 +40,13 @@ import {
   summarizeCart,
 } from "@/lib/swiggy-mcp";
 
-type View = "room" | "food" | "cart" | "split";
+type View = "room" | "food" | "cart" | "split" | "agent";
+
+type McpTrace = {
+  tool: string;
+  status: "pending" | "success" | "error";
+  detail: string;
+};
 
 const navItems: Array<{
   id: View;
@@ -51,6 +57,7 @@ const navItems: Array<{
   { id: "food", label: "Food", icon: Utensils },
   { id: "cart", label: "Cart", icon: ReceiptText },
   { id: "split", label: "Split", icon: ListChecks },
+  { id: "agent", label: "Agent", icon: Bot },
 ];
 
 export default function HomePage() {
@@ -60,6 +67,23 @@ export default function HomePage() {
   const [optimized, setOptimized] = useState(false);
   const [lateJoined, setLateJoined] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mcpTrace, setMcpTrace] = useState<McpTrace[]>([
+    {
+      tool: "get_addresses",
+      status: "pending",
+      detail: "Waiting to run local MCP stub",
+    },
+    {
+      tool: "search_restaurants",
+      status: "pending",
+      detail: "Needs addressId from first call",
+    },
+    {
+      tool: "optimize_group_cart",
+      status: "pending",
+      detail: "Uses current group cart",
+    },
+  ]);
 
   const people = lateJoined ? [...participants, lateParticipant] : participants;
   const summary = useMemo(() => summarizeCart(cart, optimized), [cart, optimized]);
@@ -130,6 +154,66 @@ export default function HomePage() {
     await navigator.clipboard?.writeText(inviteLink);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
+  }
+
+  async function runMcpFlow() {
+    const nextTrace: McpTrace[] = [];
+
+    async function callTool(tool: string, args: Record<string, unknown>) {
+      nextTrace.push({
+        tool,
+        status: "pending",
+        detail: "Calling /api/mcp/food",
+      });
+      setMcpTrace([...nextTrace]);
+
+      const response = await fetch("/api/mcp/food", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: `${tool}-${Date.now()}`,
+          method: "tools/call",
+          params: {
+            name: tool,
+            arguments: args,
+          },
+        }),
+      });
+      const payload = await response.json();
+
+      const data = payload.result?.data;
+      nextTrace[nextTrace.length - 1] = {
+        tool,
+        status: payload.result?.success ? "success" : "error",
+        detail: summarizeToolResult(tool, data),
+      };
+      setMcpTrace([...nextTrace]);
+      return data;
+    }
+
+    try {
+      const addressData = await callTool("get_addresses", {});
+      const addressId = addressData?.addresses?.[0]?.id ?? "addr-work-bangalore";
+      await callTool("search_restaurants", {
+        addressId,
+        query: "burger pizza biryani",
+      });
+      await callTool("optimize_group_cart", {
+        cart,
+        participantCount: people.length,
+        mode: "delivery_fee",
+      });
+    } catch {
+      setMcpTrace((current) => [
+        ...current,
+        {
+          tool: "client",
+          status: "error",
+          detail: "Local MCP flow failed",
+        },
+      ]);
+    }
   }
 
   return (
@@ -203,6 +287,10 @@ export default function HomePage() {
             onCopyInvite={copyInvite}
             copied={copied}
           />
+        ) : null}
+
+        {view === "agent" ? (
+          <AgentView mcpTrace={mcpTrace} onRunMcpFlow={runMcpFlow} />
         ) : null}
       </section>
 
@@ -563,6 +651,70 @@ function SplitView({
   );
 }
 
+function AgentView({
+  mcpTrace,
+  onRunMcpFlow,
+}: {
+  mcpTrace: McpTrace[];
+  onRunMcpFlow: () => void;
+}) {
+  return (
+    <div className="view-stack">
+      <section className="view-heading">
+        <div>
+          <span>Developer quickstart</span>
+          <h1>MCP agent trace</h1>
+        </div>
+        <Bot size={24} aria-hidden="true" />
+      </section>
+
+      <section className="agent-card">
+        <div>
+          <span>Local dev server</span>
+          <strong>POST /api/mcp/food</strong>
+          <p>
+            Mirrors the Swiggy loop: pick a Food tool, send JSON-RPC, receive{" "}
+            {"{ success, data }"}, then decide the next call.
+          </p>
+        </div>
+        <button className="primary-action full" type="button" onClick={onRunMcpFlow}>
+          Run first tool flow
+          <ChevronRight size={17} aria-hidden="true" />
+        </button>
+      </section>
+
+      <section className="surface-card">
+        <div className="section-title">
+          <div>
+            <span>Food server allowlist</span>
+            <h2>Tool calls</h2>
+          </div>
+          <ShieldCheck size={19} aria-hidden="true" />
+        </div>
+
+        <div className="trace-stack">
+          {mcpTrace.map((entry, index) => (
+            <article className={`trace-row ${entry.status}`} key={`${entry.tool}-${index}`}>
+              <b>{index + 1}</b>
+              <div>
+                <strong>{entry.tool}</strong>
+                <span>{entry.detail}</span>
+              </div>
+              <i>{entry.status}</i>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="total-card">
+        <Row label="OAuth" value="PKCE ready" />
+        <Row label="Redirect URI" value="localhost dev" />
+        <Row label="Server requested" value="Food" />
+      </section>
+    </div>
+  );
+}
+
 function Row({
   label,
   positive,
@@ -578,4 +730,28 @@ function Row({
       <strong>{value}</strong>
     </div>
   );
+}
+
+function summarizeToolResult(tool: string, data: unknown) {
+  if (!data || typeof data !== "object") {
+    return "No data returned";
+  }
+
+  if (tool === "get_addresses") {
+    const addresses = (data as { addresses?: unknown[] }).addresses ?? [];
+    return `${addresses.length} saved address returned`;
+  }
+
+  if (tool === "search_restaurants") {
+    const foundRestaurants =
+      (data as { restaurants?: unknown[] }).restaurants ?? [];
+    return `${foundRestaurants.length} restaurants matched near work`;
+  }
+
+  if (tool === "optimize_group_cart") {
+    const summary = (data as { summary?: { saved?: number } }).summary;
+    return `${formatRupees(summary?.saved ?? 0)} estimated group saving`;
+  }
+
+  return "Tool call completed";
 }
