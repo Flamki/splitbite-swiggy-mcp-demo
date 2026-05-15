@@ -93,10 +93,12 @@ Set these environment variables locally or in Vercel:
 
 ```text
 SWIGGY_MCP_FOOD_URL=https://mcp-staging.swiggy.com/food
-SWIGGY_MCP_ACCESS_TOKEN=...
+SWIGGY_MCP_CLIENT_ID=...
+SWIGGY_MCP_CLIENT_SECRET=...
+SWIGGY_MCP_REDIRECT_URI=https://your-domain.vercel.app/api/auth/swiggy/callback
 ```
 
-Then `POST /api/mcp/food` forwards JSON-RPC calls to Swiggy. Without those credentials, the app uses the local stub so the demo still works end-to-end.
+Then open `/api/auth/swiggy/start` to complete Swiggy OAuth. The callback stores the access token in an HTTP-only cookie, and `POST /api/mcp/food` forwards JSON-RPC calls to Swiggy. Without those credentials/session, the app uses the local stub so the demo still works end-to-end.
 
 ## Real Device Features
 

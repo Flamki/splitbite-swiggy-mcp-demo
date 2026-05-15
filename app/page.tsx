@@ -738,13 +738,17 @@ function AgentView({
 
       <section className="agent-card">
         <div>
-          <span>Local dev server</span>
+          <span>Real Swiggy MCP session</span>
           <strong>POST /api/mcp/food</strong>
           <p>
-            Mirrors the Swiggy loop: pick a Food tool, send JSON-RPC, receive{" "}
-            {"{ success, data }"}, then decide the next call.
+            Connect OAuth once. After that this route forwards JSON-RPC calls to
+            Swiggy Food MCP with your user session.
           </p>
         </div>
+        <a className="primary-action full" href="/api/auth/swiggy/start">
+          Connect Swiggy account
+          <ChevronRight size={17} aria-hidden="true" />
+        </a>
         <button className="primary-action full" type="button" onClick={onRunMcpFlow}>
           Run first tool flow
           <ChevronRight size={17} aria-hidden="true" />

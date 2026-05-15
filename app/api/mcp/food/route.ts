@@ -130,8 +130,11 @@ export function GET() {
 
 async function forwardToRealSwiggyMcp(request: NextRequest, body: unknown) {
   const foodUrl = process.env.SWIGGY_MCP_FOOD_URL;
+  const cookieToken = request.cookies.get("swiggy_access_token")?.value;
+  const authHeader = request.headers.get("authorization");
   const bearerToken =
-    request.headers.get("authorization") ??
+    authHeader ||
+    (cookieToken ? `Bearer ${cookieToken}` : "") ||
     (process.env.SWIGGY_MCP_ACCESS_TOKEN
       ? `Bearer ${process.env.SWIGGY_MCP_ACCESS_TOKEN}`
       : "");

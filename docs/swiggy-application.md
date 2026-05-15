@@ -34,7 +34,12 @@ Once the group finalizes the cart, one designated payer completes checkout throu
 - Can be exposed on the same Wi-Fi network for phone testing with `npm run dev:mobile`.
 - Uses mock Swiggy MCP-compatible endpoints until API access is approved.
 - Includes a local Food MCP dev stub at `POST /api/mcp/food`.
-- Forwards to real Swiggy MCP Food when `SWIGGY_MCP_FOOD_URL` and OAuth bearer token are configured.
+- Includes OAuth 2.1 + PKCE routes:
+  - `/api/auth/swiggy/start`
+  - `/api/auth/swiggy/callback`
+  - `/api/auth/swiggy/status`
+  - `/api/auth/swiggy/logout`
+- Forwards to real Swiggy MCP Food when the user has connected a Swiggy OAuth session.
 - Uses browser GPS to capture the user's current location on HTTPS/local dev.
 - Search filters restaurants and dishes in the mobile Food screen.
 - Demonstrates the quickstart loop: `get_addresses`, `search_restaurants`, `optimize_group_cart`.
