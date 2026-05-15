@@ -1,0 +1,35 @@
+{
+  "name": "splitbite-swiggy-mcp-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "dev:mobile": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "lint": "next lint"
+  },
+  "keywords": [
+    "swiggy",
+    "mcp",
+    "group-ordering",
+    "collaborative-commerce"
+  ],
+  "author": "SplitBite",
+  "license": "ISC",
+  "description": "Collaborative group food ordering prototype for Swiggy MCP Builders Club.",
+  "dependencies": {
+    "lucide-react": "^1.16.0",
+    "next": "^16.2.6",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "^25.8.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "^16.2.6",
+    "typescript": "^6.0.3"
+  }
+}
