@@ -32,6 +32,11 @@ export async function POST(request: NextRequest) {
   const body = await request.json();
   const id = body.id ?? null;
 
+  const realResponse = await forwardToRealSwiggyMcp(request, body);
+  if (realResponse) {
+    return realResponse;
+  }
+
   if (body.method === "tools/list") {
     return jsonRpc(id, {
       success: true,
@@ -115,11 +120,50 @@ export async function POST(request: NextRequest) {
 export function GET() {
   return NextResponse.json({
     server: "food",
-    mode: "local-dev-stub",
+    mode: process.env.SWIGGY_MCP_FOOD_URL ? "real-forwarder-ready" : "local-dev-stub",
     productionShape: "mcp.swiggy.com/food",
     stagingShape: "mcp-staging.swiggy.com/food",
+    realForwarding: Boolean(process.env.SWIGGY_MCP_FOOD_URL),
     tools,
   });
+}
+
+async function forwardToRealSwiggyMcp(request: NextRequest, body: unknown) {
+  const foodUrl = process.env.SWIGGY_MCP_FOOD_URL;
+  const bearerToken =
+    request.headers.get("authorization") ??
+    (process.env.SWIGGY_MCP_ACCESS_TOKEN
+      ? `Bearer ${process.env.SWIGGY_MCP_ACCESS_TOKEN}`
+      : "");
+
+  if (!foodUrl || !bearerToken) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(foodUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: bearerToken,
+        ...(process.env.SWIGGY_MCP_API_KEY
+          ? { "x-api-key": process.env.SWIGGY_MCP_API_KEY }
+          : {}),
+      },
+      body: JSON.stringify(body),
+    });
+
+    const text = await response.text();
+    return new NextResponse(text, {
+      status: response.status,
+      headers: {
+        "Content-Type": response.headers.get("Content-Type") ?? "application/json",
+        "x-splitbite-mcp-mode": "real-swiggy-forward",
+      },
+    });
+  } catch {
+    return null;
+  }
 }
 
 function jsonRpc(id: string | number | null, result: unknown) {

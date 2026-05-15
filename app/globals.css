@@ -16,10 +16,14 @@
 
 html {
   background: #f7f1eb;
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
   margin: 0;
+  height: 100%;
+  overflow: hidden;
   color: var(--ink);
   background:
     linear-gradient(180deg, rgba(252, 95, 23, 0.08), rgba(252, 95, 23, 0) 340px),
@@ -929,12 +933,12 @@ button {
 }
 
 .swiggy-app {
-  position: relative;
+  position: fixed;
+  inset: 0 auto 0 50%;
   display: grid;
   width: min(100%, 430px);
-  min-height: 100dvh;
-  max-height: 100dvh;
-  margin: 0 auto;
+  height: 100dvh;
+  transform: translateX(-50%);
   overflow: hidden;
   background: #fff8f1;
   box-shadow: 0 0 0 1px rgba(33, 26, 22, 0.08), 0 28px 90px rgba(33, 26, 22, 0.2);
@@ -993,6 +997,7 @@ button {
   background: #18120f;
   font-size: 12px;
   font-weight: 950;
+  border: 0;
 }
 
 .search-control {
@@ -1008,6 +1013,22 @@ button {
   box-shadow: 0 8px 24px rgba(33, 26, 22, 0.07);
   font-size: 14px;
   font-weight: 850;
+}
+
+.search-control input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-weight: 850;
+}
+
+.search-control input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .product-switcher,
@@ -1047,7 +1068,9 @@ button {
 
 .app-screen {
   min-height: 0;
+  height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 14px 14px 148px;
 }
 
@@ -1430,10 +1453,10 @@ button {
 }
 
 .checkout-bar {
-  position: absolute;
-  right: 12px;
+  position: fixed;
+  right: max(12px, calc((100vw - 430px) / 2 + 12px));
   bottom: 68px;
-  left: 12px;
+  left: max(12px, calc((100vw - 430px) / 2 + 12px));
   z-index: 10;
   display: flex;
   align-items: center;
@@ -1460,10 +1483,10 @@ button {
 }
 
 .tabbar {
-  position: absolute;
-  right: 0;
+  position: fixed;
+  right: max(0px, calc((100vw - 430px) / 2));
   bottom: 0;
-  left: 0;
+  left: max(0px, calc((100vw - 430px) / 2));
   z-index: 9;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -1586,5 +1609,15 @@ button {
   .swiggy-app {
     width: 100%;
     box-shadow: none;
+  }
+
+  .checkout-bar {
+    right: 12px;
+    left: 12px;
+  }
+
+  .tabbar {
+    right: 0;
+    left: 0;
   }
 }

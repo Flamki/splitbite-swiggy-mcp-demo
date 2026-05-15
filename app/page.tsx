@@ -67,6 +67,15 @@ export default function HomePage() {
   const [optimized, setOptimized] = useState(false);
   const [lateJoined, setLateJoined] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [locationLabel, setLocationLabel] = useState("Work - Bangalore");
+  const [gpsStatus, setGpsStatus] = useState<"idle" | "loading" | "ready" | "error">(
+    "idle",
+  );
+  const [geoPoint, setGeoPoint] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
   const [mcpTrace, setMcpTrace] = useState<McpTrace[]>([
     {
       tool: "get_addresses",
@@ -93,6 +102,14 @@ export default function HomePage() {
   );
   const cartQuantity = cart.reduce((total, line) => total + line.quantity, 0);
   const inviteLink = "https://splitbite.app/room/friday-lunch";
+  const filteredRestaurants = useMemo(
+    () => filterRestaurants(searchQuery),
+    [searchQuery],
+  );
+  const filteredMenuItems = useMemo(
+    () => filterMenuItems(searchQuery),
+    [searchQuery],
+  );
 
   function addItem(itemId: string) {
     const existingLine = cart.find(
@@ -156,6 +173,34 @@ export default function HomePage() {
     window.setTimeout(() => setCopied(false), 1600);
   }
 
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setGpsStatus("error");
+      setLocationLabel("GPS unavailable");
+      return;
+    }
+
+    setGpsStatus("loading");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        setGeoPoint({ latitude, longitude });
+        setLocationLabel(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
+        setGpsStatus("ready");
+      },
+      () => {
+        setGpsStatus("error");
+        setLocationLabel("Location permission needed");
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 300000,
+        timeout: 10000,
+      },
+    );
+  }
+
   async function runMcpFlow() {
     const nextTrace: McpTrace[] = [];
 
@@ -197,6 +242,7 @@ export default function HomePage() {
       const addressId = addressData?.addresses?.[0]?.id ?? "addr-work-bangalore";
       await callTool("search_restaurants", {
         addressId,
+        location: geoPoint,
         query: "burger pizza biryani",
       });
       await callTool("optimize_group_cart", {
@@ -224,19 +270,28 @@ export default function HomePage() {
             <span>Deliver to</span>
             <strong>
               <MapPin size={15} aria-hidden="true" />
-              Work · Bangalore
+              {locationLabel}
             </strong>
           </div>
-          <div className="brand-chip">
+          <button className="brand-chip" type="button" onClick={useCurrentLocation}>
             <Crown size={14} aria-hidden="true" />
-            one
-          </div>
+            {gpsStatus === "loading" ? "GPS..." : "GPS"}
+          </button>
         </div>
 
-        <div className="search-control">
+        <label className="search-control">
           <Search size={18} aria-hidden="true" />
-          <span>Search dishes or restaurants</span>
-        </div>
+          <input
+            aria-label="Search dishes or restaurants"
+            placeholder="Search dishes or restaurants"
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setView("food");
+            }}
+            onFocus={() => setView("food")}
+          />
+        </label>
 
         <div className="product-switcher" aria-label="Swiggy product surfaces">
           <button className="selected" type="button">
@@ -263,7 +318,10 @@ export default function HomePage() {
         {view === "food" ? (
           <FoodView
             addItem={addItem}
+            filteredMenuItems={filteredMenuItems}
+            filteredRestaurants={filteredRestaurants}
             people={people}
+            searchQuery={searchQuery}
             selectedParticipant={selectedParticipant}
             setSelectedParticipant={setSelectedParticipant}
           />
@@ -290,14 +348,18 @@ export default function HomePage() {
         ) : null}
 
         {view === "agent" ? (
-          <AgentView mcpTrace={mcpTrace} onRunMcpFlow={runMcpFlow} />
+          <AgentView
+            geoPoint={geoPoint}
+            mcpTrace={mcpTrace}
+            onRunMcpFlow={runMcpFlow}
+          />
         ) : null}
       </section>
 
       <div className="checkout-bar">
         <div>
           <span>
-            {cartQuantity} items · {splits.length} people
+            {cartQuantity} items - {splits.length} people
           </span>
           <strong>{formatRupees(summary.total)}</strong>
         </div>
@@ -424,12 +486,18 @@ function RoomView({
 
 function FoodView({
   addItem,
+  filteredMenuItems,
+  filteredRestaurants,
   people,
+  searchQuery,
   selectedParticipant,
   setSelectedParticipant,
 }: {
   addItem: (itemId: string) => void;
+  filteredMenuItems: typeof menuItems;
+  filteredRestaurants: typeof restaurants;
   people: typeof participants;
+  searchQuery: string;
   selectedParticipant: string;
   setSelectedParticipant: (participantId: string) => void;
 }) {
@@ -438,7 +506,7 @@ function FoodView({
       <section className="view-heading">
         <div>
           <span>Food MCP catalog</span>
-          <h1>Restaurants near you</h1>
+          <h1>{searchQuery ? "Search results" : "Restaurants near you"}</h1>
         </div>
         <select
           aria-label="Ordering as"
@@ -454,7 +522,7 @@ function FoodView({
       </section>
 
       <section className="restaurant-rail" aria-label="Restaurant recommendations">
-        {restaurants.map((restaurant) => (
+        {filteredRestaurants.map((restaurant) => (
           <article className="restaurant-card" key={restaurant.id}>
             <img src={restaurant.image} alt="" />
             <div>
@@ -462,7 +530,7 @@ function FoodView({
               <p>{restaurant.cuisine}</p>
               <span>
                 <Star size={13} aria-hidden="true" />
-                {restaurant.rating} · {restaurant.eta}
+                {restaurant.rating} - {restaurant.eta}
               </span>
             </div>
           </article>
@@ -473,13 +541,13 @@ function FoodView({
         <div className="section-title">
           <div>
             <span>Popular with this group</span>
-            <h2>Quick add</h2>
+            <h2>{filteredMenuItems.length ? "Quick add" : "No matches yet"}</h2>
           </div>
           <Sparkles size={19} aria-hidden="true" />
         </div>
 
         <div className="menu-stack">
-          {menuItems.map((item) => {
+          {filteredMenuItems.map((item) => {
             const restaurant = getRestaurant(item.restaurantId);
             return (
               <article className="dish-row" key={item.id}>
@@ -487,7 +555,7 @@ function FoodView({
                 <div>
                   <strong>{item.name}</strong>
                   <span>
-                    {restaurant.name} · {formatRupees(item.price)}
+                    {restaurant.name} - {formatRupees(item.price)}
                   </span>
                   {item.popular ? <em>Popular</em> : null}
                 </div>
@@ -555,9 +623,7 @@ function CartView({
               <article className="cart-row" key={line.id}>
                 <div>
                   <strong>{item.name}</strong>
-                  <span>
-                    {person?.name} · {restaurant.name}
-                  </span>
+                  <span>{person?.name} - {restaurant.name}</span>
                   <em>{formatRupees(item.price * line.quantity)}</em>
                 </div>
                 <div className="qty-stepper">
@@ -624,7 +690,7 @@ function SplitView({
               <div>
                 <strong>{split.participant.name}</strong>
                 <span>
-                  Items {formatRupees(split.itemTotal)} · Fees{" "}
+                  Items {formatRupees(split.itemTotal)} - Fees{" "}
                   {formatRupees(split.fees)}
                 </span>
               </div>
@@ -652,9 +718,11 @@ function SplitView({
 }
 
 function AgentView({
+  geoPoint,
   mcpTrace,
   onRunMcpFlow,
 }: {
+  geoPoint: { latitude: number; longitude: number } | null;
   mcpTrace: McpTrace[];
   onRunMcpFlow: () => void;
 }) {
@@ -708,7 +776,14 @@ function AgentView({
 
       <section className="total-card">
         <Row label="OAuth" value="PKCE ready" />
-        <Row label="Redirect URI" value="localhost dev" />
+        <Row
+          label="GPS"
+          value={
+            geoPoint
+              ? `${geoPoint.latitude.toFixed(3)}, ${geoPoint.longitude.toFixed(3)}`
+              : "not shared"
+          }
+        />
         <Row label="Server requested" value="Food" />
       </section>
     </div>
@@ -754,4 +829,33 @@ function summarizeToolResult(tool: string, data: unknown) {
   }
 
   return "Tool call completed";
+}
+
+function filterRestaurants(query: string) {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return restaurants;
+  }
+
+  return restaurants.filter((restaurant) =>
+    [restaurant.name, restaurant.cuisine]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalized),
+  );
+}
+
+function filterMenuItems(query: string) {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return menuItems;
+  }
+
+  return menuItems.filter((item) => {
+    const restaurant = getRestaurant(item.restaurantId);
+    return [item.name, item.category, restaurant.name, restaurant.cuisine]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalized);
+  });
 }

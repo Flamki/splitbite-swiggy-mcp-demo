@@ -39,10 +39,12 @@ http://YOUR_LAPTOP_LAN_IP:3000
 ## Demo Flow
 
 1. Show the Friday Office Lunch room.
-2. Tap Agent and run the local MCP quickstart flow.
-3. Tap Food and add items as different people.
-4. Tap Cart and show the shared cart changing.
-5. Tap the AI optimizer and apply the suggested saving.
-6. Simulate a late friend joining.
-7. Tap Split and show updated per-person amounts.
-8. Point to the sticky checkout bar for the final Swiggy handoff.
+2. Tap GPS and allow location permission.
+3. Search for `pizza` or `burger` and show live Food results.
+4. Tap Agent and run the MCP quickstart flow.
+5. Tap Food and add items as different people.
+6. Tap Cart and show the shared cart changing.
+7. Tap the AI optimizer and apply the suggested saving.
+8. Simulate a late friend joining.
+9. Tap Split and show updated per-person amounts.
+10. Point to the fixed checkout bar for the final Swiggy handoff.

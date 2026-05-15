@@ -53,7 +53,7 @@ These routes are intentionally marked as mocked until Swiggy grants MCP access. 
 
 ## Local MCP Tool Call
 
-The app includes a local dev stub that mirrors the Swiggy quickstart loop:
+The app includes a local dev stub that mirrors the Swiggy quickstart loop. If `SWIGGY_MCP_FOOD_URL` and a bearer token are configured, the same route forwards calls to the real Swiggy MCP Food server.
 
 ```json
 {
@@ -86,6 +86,23 @@ Supported local Food tools:
 - `search_restaurants`
 - `get_menu`
 - `optimize_group_cart`
+
+## Real Swiggy MCP Mode
+
+Set these environment variables locally or in Vercel:
+
+```text
+SWIGGY_MCP_FOOD_URL=https://mcp-staging.swiggy.com/food
+SWIGGY_MCP_ACCESS_TOKEN=...
+```
+
+Then `POST /api/mcp/food` forwards JSON-RPC calls to Swiggy. Without those credentials, the app uses the local stub so the demo still works end-to-end.
+
+## Real Device Features
+
+- Search filters restaurants and dishes inside the Food screen.
+- GPS uses the browser geolocation API on HTTPS or localhost.
+- Bottom navigation and checkout are fixed to the mobile viewport.
 
 ## Production Integration Plan
 
