@@ -1,22 +1,22 @@
 "use client";
 
 import {
-  ArrowRight,
+  BadgePercent,
   Bot,
   Check,
+  ChevronRight,
   Clock3,
   Copy,
   Crown,
-  BadgePercent,
-  Home as HomeIcon,
+  Home,
   IndianRupee,
-  Link2,
   ListChecks,
   MapPin,
   Minus,
   Plus,
   ReceiptText,
   Search,
+  Share2,
   ShieldCheck,
   Sparkles,
   Star,
@@ -24,7 +24,6 @@ import {
   Utensils,
   Users,
   WalletCards,
-  Zap,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -41,7 +40,21 @@ import {
   summarizeCart,
 } from "@/lib/swiggy-mcp";
 
-export default function Home() {
+type View = "room" | "food" | "cart" | "split";
+
+const navItems: Array<{
+  id: View;
+  label: string;
+  icon: typeof Home;
+}> = [
+  { id: "room", label: "Room", icon: Home },
+  { id: "food", label: "Food", icon: Utensils },
+  { id: "cart", label: "Cart", icon: ReceiptText },
+  { id: "split", label: "Split", icon: ListChecks },
+];
+
+export default function HomePage() {
+  const [view, setView] = useState<View>("room");
   const [cart, setCart] = useState<CartLine[]>(starterCart);
   const [selectedParticipant, setSelectedParticipant] = useState(participants[4].id);
   const [optimized, setOptimized] = useState(false);
@@ -54,7 +67,8 @@ export default function Home() {
     () => splitBill(cart, people, optimized),
     [cart, optimized, people],
   );
-  const inviteLink = "127.0.0.1:3000/room/friday-lunch";
+  const cartQuantity = cart.reduce((total, line) => total + line.quantity, 0);
+  const inviteLink = "https://splitbite.app/room/friday-lunch";
 
   function addItem(itemId: string) {
     const existingLine = cart.find(
@@ -70,6 +84,7 @@ export default function Home() {
             : line,
         ),
       );
+      setView("cart");
       return;
     }
 
@@ -82,6 +97,7 @@ export default function Home() {
         quantity: 1,
       },
     ]);
+    setView("cart");
   }
 
   function updateQuantity(lineId: string, delta: number) {
@@ -116,489 +132,450 @@ export default function Home() {
     window.setTimeout(() => setCopied(false), 1600);
   }
 
-  const activeRestaurants = new Set(
-    cart.map((line) => getItem(line.itemId).restaurantId),
-  );
-  const burgerCount = cart.filter(
-    (line) => getItem(line.itemId).category === "burger",
-  ).length;
-
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-mark">
-            <ReceiptText size={22} aria-hidden="true" />
-          </div>
+    <main className="swiggy-app">
+      <header className="app-header">
+        <div className="location-row">
           <div>
-            <h1>SplitBite</h1>
-            <p>Collaborative ordering layer for Swiggy MCP</p>
-          </div>
-        </div>
-        <div className="topbar-actions">
-          <span className="powered">
-            <ShieldCheck size={16} aria-hidden="true" />
-            Powered by Swiggy MCP
-          </span>
-          <button className="secondary-button" type="button" onClick={copyInvite}>
-            {copied ? <Check size={17} /> : <Copy size={17} />}
-            {copied ? "Copied" : "Invite"}
-          </button>
-          <button className="primary-button" type="button">
-            Submit demo
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      <section className="commerce-header" aria-label="Mobile commerce controls">
-        <div className="location-line">
-          <div>
-            <span className="mini-label">Deliver to</span>
+            <span>Deliver to</span>
             <strong>
-              <MapPin size={16} aria-hidden="true" />
+              <MapPin size={15} aria-hidden="true" />
               Work · Bangalore
             </strong>
           </div>
-          <span className="one-badge">
+          <div className="brand-chip">
             <Crown size={14} aria-hidden="true" />
             one
-          </span>
+          </div>
         </div>
 
-        <label className="search-box">
+        <div className="search-control">
           <Search size={18} aria-hidden="true" />
-          <span>Search dishes, restaurants, or rooms</span>
-        </label>
-
-        <div className="service-tabs" aria-label="Swiggy service context">
-          <span className="active">Food</span>
-          <span>Instamart</span>
-          <span>Dineout</span>
+          <span>Search dishes or restaurants</span>
         </div>
 
-        <div className="offer-rail" aria-label="Active group ordering offers">
-          <span>
-            <BadgePercent size={15} aria-hidden="true" />
-            Group saver
-          </span>
-          <span>Free delivery chance</span>
-          <span>Reorder teams</span>
+        <div className="product-switcher" aria-label="Swiggy product surfaces">
+          <button className="selected" type="button">
+            Food
+          </button>
+          <button type="button">Instamart</button>
+          <button type="button">Dineout</button>
         </div>
+      </header>
+
+      <section className="app-screen" aria-live="polite">
+        {view === "room" ? (
+          <RoomView
+            copied={copied}
+            lateJoined={lateJoined}
+            onCopyInvite={copyInvite}
+            onLateFriend={addLateFriend}
+            onStartFood={() => setView("food")}
+            people={people}
+            saved={summary.saved}
+          />
+        ) : null}
+
+        {view === "food" ? (
+          <FoodView
+            addItem={addItem}
+            people={people}
+            selectedParticipant={selectedParticipant}
+            setSelectedParticipant={setSelectedParticipant}
+          />
+        ) : null}
+
+        {view === "cart" ? (
+          <CartView
+            cart={cart}
+            optimized={optimized}
+            people={people}
+            setOptimized={setOptimized}
+            summary={summary}
+            updateQuantity={updateQuantity}
+          />
+        ) : null}
+
+        {view === "split" ? (
+          <SplitView
+            splits={splits}
+            summary={summary}
+            onCopyInvite={copyInvite}
+            copied={copied}
+          />
+        ) : null}
       </section>
 
-      <section className="page-grid" aria-label="SplitBite product demo">
-        <aside className="column" id="room">
-          <section className="panel">
-            <div className="panel-header">
-              <div className="room-title">
-                <p className="eyebrow">Room</p>
-                <h2>Friday Office Lunch</h2>
-              </div>
-              <span className="powered">
-                <Users size={16} aria-hidden="true" />
-                Live
-              </span>
-            </div>
-
-            <div className="room-meta">
-              <div className="stat">
-                <strong>{people.length}</strong>
-                <span>people</span>
-              </div>
-              <div className="stat">
-                <strong>{summary.restaurantCount}</strong>
-                <span>restaurants</span>
-              </div>
-              <div className="stat">
-                <strong>{formatRupees(summary.saved)}</strong>
-                <span>AI saved</span>
-              </div>
-            </div>
-
-            <div className="participant-list">
-              {people.map((person) => (
-                <div className="participant" key={person.id}>
-                  <div
-                    className="avatar"
-                    style={{ backgroundColor: person.color }}
-                    aria-hidden="true"
-                  >
-                    {person.name.slice(0, 1)}
-                  </div>
-                  <div>
-                    <p className="participant-name">{person.name}</p>
-                    <p className="participant-status">
-                      {person.role === "host" ? "Host payer" : person.status}
-                    </p>
-                  </div>
-                  <span className={`status-dot ${person.status}`} />
-                </div>
-              ))}
-            </div>
-
-            <div className="invite-box">
-              <span className="mini-label">Shared room link</span>
-              <div className="invite-link">{inviteLink}</div>
-              {!lateJoined ? (
-                <button
-                  className="ghost-button"
-                  type="button"
-                  onClick={addLateFriend}
-                >
-                  <Link2 size={16} aria-hidden="true" />
-                  Simulate late friend
-                </button>
-              ) : (
-                <span className="small-copy">
-                  Isha joined late and the split recalculated instantly.
-                </span>
-              )}
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-header">
-              <h2 className="panel-title">
-                <WalletCards size={19} aria-hidden="true" />
-                Checkout handoff
-              </h2>
-            </div>
-            <div className="checkout-panel">
-              <div className="checkout-status">
-                <div>
-                  <strong>Ayush pays once</strong>
-                  <p className="small-copy">Others reimburse by UPI or Splitwise.</p>
-                </div>
-                <span className="powered">Swiggy checkout</span>
-              </div>
-              <button className="primary-button" type="button">
-                Open Swiggy checkout
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-              <p className="small-copy">
-                Prototype mode uses mocked MCP responses on 127.0.0.1. Production
-                checkout would hand off to approved Swiggy MCP order tools.
-              </p>
-            </div>
-          </section>
-        </aside>
-
-        <section className="column" id="food">
-          <section className="panel">
-            <div className="panel-header">
-              <div>
-                <p className="eyebrow">Food MCP catalog</p>
-                <h2 className="panel-title">Restaurants in range</h2>
-              </div>
-              <div className="select-wrap">
-                <Users size={16} aria-hidden="true" />
-                <select
-                  aria-label="Ordering as"
-                  value={selectedParticipant}
-                  onChange={(event) => setSelectedParticipant(event.target.value)}
-                >
-                  {people.map((person) => (
-                    <option key={person.id} value={person.id}>
-                      {person.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="restaurant-grid">
-              {restaurants.map((restaurant) => (
-                <article className="restaurant" key={restaurant.id}>
-                  <img src={restaurant.image} alt="" />
-                  <div className="restaurant-content">
-                    <h3>{restaurant.name}</h3>
-                    <p>{restaurant.cuisine}</p>
-                    <div className="restaurant-metrics">
-                      <span className="pill">
-                        <Star size={13} aria-hidden="true" />
-                        {restaurant.rating}
-                      </span>
-                      <span className="pill">
-                        <Clock3 size={13} aria-hidden="true" />
-                        {restaurant.eta}
-                      </span>
-                      <span className="pill">
-                        <Truck size={13} aria-hidden="true" />
-                        {formatRupees(restaurant.deliveryFee)}
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <div className="menu-list">
-              {menuItems.map((item) => {
-                const restaurant = getRestaurant(item.restaurantId);
-                return (
-                  <article className="menu-item" key={item.id}>
-                    <img src={item.image} alt="" />
-                    <div>
-                      <h4>{item.name}</h4>
-                      <p>
-                        {restaurant.name} · {formatRupees(item.price)}
-                        {item.popular ? " · Popular" : ""}
-                      </p>
-                    </div>
-                    <button
-                      className="primary-button"
-                      type="button"
-                      onClick={() => addItem(item.id)}
-                    >
-                      <Plus size={16} aria-hidden="true" />
-                      Add
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="panel" id="cart">
-            <div className="panel-header">
-              <h2 className="panel-title">
-                <ReceiptText size={19} aria-hidden="true" />
-                Live shared cart
-              </h2>
-              <span className="small-copy">{cart.length} active lines</span>
-            </div>
-            <div className="cart-list">
-              {cart.map((line) => {
-                const item = getItem(line.itemId);
-                const restaurant = getRestaurant(item.restaurantId);
-                const person = people.find(
-                  (entry) => entry.id === line.participantId,
-                );
-                return (
-                  <div className="cart-line" key={line.id}>
-                    <div>
-                      <h4>{item.name}</h4>
-                      <p>
-                        {person?.name} · {restaurant.name} ·{" "}
-                        {formatRupees(item.price * line.quantity)}
-                      </p>
-                    </div>
-                    <div className="line-actions">
-                      <button
-                        className="icon-button"
-                        type="button"
-                        aria-label={`Reduce ${item.name}`}
-                        onClick={() => updateQuantity(line.id, -1)}
-                      >
-                        <Minus size={15} aria-hidden="true" />
-                      </button>
-                      <span className="quantity">{line.quantity}</span>
-                      <button
-                        className="icon-button"
-                        type="button"
-                        aria-label={`Increase ${item.name}`}
-                        onClick={() => updateQuantity(line.id, 1)}
-                      >
-                        <Plus size={15} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </section>
-
-        <aside className="column right-column">
-          <section className="panel" id="ai">
-            <div className="panel-header">
-              <h2 className="panel-title">
-                <Bot size={19} aria-hidden="true" />
-                Invisible AI optimizer
-              </h2>
-              <button
-                className={optimized ? "secondary-button" : "primary-button"}
-                type="button"
-                onClick={() => setOptimized((current) => !current)}
-              >
-                <Sparkles size={16} aria-hidden="true" />
-                {optimized ? "Undo" : "Apply"}
-              </button>
-            </div>
-
-            <div className="ai-stack">
-              <article className="ai-card featured">
-                <h3>
-                  <Zap size={17} aria-hidden="true" />
-                  Best Combo Mode
-                </h3>
-                <p>
-                  {burgerCount} burger orders detected. Consolidating compatible
-                  meals through Burger King lowers shared delivery and platform
-                  fees by {formatRupees(84)}.
-                </p>
-                <div className="ai-savings">
-                  <div className="saving-cell">
-                    <strong>{formatRupees(summary.rawFees)}</strong>
-                    <span>before fees</span>
-                  </div>
-                  <div className="saving-cell">
-                    <strong>{formatRupees(summary.fees)}</strong>
-                    <span>after fees</span>
-                  </div>
-                  <div className="saving-cell">
-                    <strong>{formatRupees(summary.saved)}</strong>
-                    <span>saved</span>
-                  </div>
-                </div>
-              </article>
-
-              <article className="ai-card">
-                <h3>
-                  <Users size={17} aria-hidden="true" />
-                  Viral nudge
-                </h3>
-                <p>
-                  If 2 more people add Burger King meals, everyone with an active
-                  order saves roughly {formatRupees(40)}.
-                </p>
-              </article>
-
-              <article className="ai-card">
-                <h3>
-                  <Truck size={17} aria-hidden="true" />
-                  Restaurant compatibility
-                </h3>
-                <p>
-                  Active cart spans {activeRestaurants.size} restaurants. The
-                  optimizer keeps Swiggy attribution visible and never changes
-                  prices, ETA, or availability.
-                </p>
-              </article>
-            </div>
-          </section>
-
-          <section className="panel" id="split">
-            <div className="panel-header">
-              <h2 className="panel-title">
-                <IndianRupee size={19} aria-hidden="true" />
-                Smart split
-              </h2>
-            </div>
-
-            <div className="bill-list">
-              {splits.map((split) => (
-                <div className="bill-row" key={split.participant.id}>
-                  <div>
-                    <h4>{split.participant.name}</h4>
-                    <p>
-                      Items {formatRupees(split.itemTotal)} · Fees{" "}
-                      {formatRupees(split.fees)}
-                    </p>
-                  </div>
-                  <strong>{formatRupees(split.owes)}</strong>
-                </div>
-              ))}
-            </div>
-
-            <div className="total-box">
-              <div className="total-line">
-                <span>Subtotal</span>
-                <strong>{formatRupees(summary.subtotal)}</strong>
-              </div>
-              <div className="total-line">
-                <span>Taxes</span>
-                <strong>{formatRupees(summary.tax)}</strong>
-              </div>
-              <div className="total-line">
-                <span>Delivery + platform</span>
-                <strong>{formatRupees(summary.fees)}</strong>
-              </div>
-              <div className="total-line grand">
-                <span>Total</span>
-                <strong>{formatRupees(summary.total)}</strong>
-              </div>
-            </div>
-          </section>
-        </aside>
-      </section>
-
-      <section className="application-band" aria-label="Builders Club application pack">
-        <div className="application-grid">
-          <article className="application-card">
-            <p className="eyebrow">Application track</p>
-            <h2>Click Developer</h2>
-            <p>
-              This demo is positioned as a developer/startup prototype: local on
-              127.0.0.1, mock MCP responses before production access, and a clear
-              path to approved Swiggy Food MCP tools.
-            </p>
-            <div className="architecture-list">
-              <div className="architecture-step">
-                <span>1</span>
-                <p>Create shared ordering room and invite participants.</p>
-              </div>
-              <div className="architecture-step">
-                <span>2</span>
-                <p>Fetch Swiggy MCP restaurant/menu/pricing data through backend.</p>
-              </div>
-              <div className="architecture-step">
-                <span>3</span>
-                <p>Run AI optimization for compatible carts, delivery fees, and splits.</p>
-              </div>
-              <div className="architecture-step">
-                <span>4</span>
-                <p>Host completes final checkout through Swiggy-approved order flow.</p>
-              </div>
-            </div>
-          </article>
-
-          <article className="application-card">
-            <h3>Use this in the Swiggy form</h3>
-            <div className="copy-block">
-              We are building a collaborative group food ordering platform on top
-              of Swiggy MCP. Users create shared ordering rooms, invite friends or
-              teammates, add food collaboratively, receive AI-assisted restaurant
-              and cart optimization suggestions, and automatically split bills
-              between participants. The goal is to reduce coordination friction in
-              office lunches, hostel orders, house parties, and team meals while
-              increasing order completion rates and improving the Swiggy ordering
-              experience.
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <nav className="mobile-nav" aria-label="SplitBite mobile navigation">
-        <a href="#room">
-          <HomeIcon size={18} aria-hidden="true" />
-          Room
-        </a>
-        <a href="#food">
-          <Utensils size={18} aria-hidden="true" />
-          Food
-        </a>
-        <a href="#cart">
-          <ReceiptText size={18} aria-hidden="true" />
-          Cart
-        </a>
-        <a href="#split">
-          <ListChecks size={18} aria-hidden="true" />
-          Split
-        </a>
-      </nav>
-
-      <div className="sticky-checkout" aria-label="Current order summary">
+      <div className="checkout-bar">
         <div>
-          <span>{splits.length} people</span>
+          <span>
+            {cartQuantity} items · {splits.length} people
+          </span>
           <strong>{formatRupees(summary.total)}</strong>
         </div>
-        <button className="primary-button" type="button">
+        <button type="button" onClick={() => setView("split")}>
           Checkout
-          <ArrowRight size={16} aria-hidden="true" />
+          <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
+
+      <nav className="tabbar" aria-label="Primary app navigation">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              className={view === item.id ? "active" : ""}
+              key={item.id}
+              type="button"
+              onClick={() => setView(item.id)}
+            >
+              <Icon size={19} aria-hidden="true" />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
     </main>
+  );
+}
+
+function RoomView({
+  copied,
+  lateJoined,
+  onCopyInvite,
+  onLateFriend,
+  onStartFood,
+  people,
+  saved,
+}: {
+  copied: boolean;
+  lateJoined: boolean;
+  onCopyInvite: () => void;
+  onLateFriend: () => void;
+  onStartFood: () => void;
+  people: typeof participants;
+  saved: number;
+}) {
+  return (
+    <div className="view-stack">
+      <section className="hero-room">
+        <div className="powered-line">
+          <ShieldCheck size={15} aria-hidden="true" />
+          Powered by Swiggy MCP
+        </div>
+        <h1>Friday Office Lunch</h1>
+        <p>Shared food ordering room with one Swiggy checkout.</p>
+        <div className="room-actions">
+          <button className="primary-action" type="button" onClick={onStartFood}>
+            Add food
+            <ChevronRight size={17} aria-hidden="true" />
+          </button>
+          <button className="icon-action" type="button" onClick={onCopyInvite}>
+            {copied ? <Check size={17} /> : <Share2 size={17} />}
+          </button>
+        </div>
+      </section>
+
+      <section className="metric-grid">
+        <div>
+          <strong>{people.length}</strong>
+          <span>joined</span>
+        </div>
+        <div>
+          <strong>{formatRupees(saved)}</strong>
+          <span>AI saved</span>
+        </div>
+        <div>
+          <strong>24m</strong>
+          <span>best ETA</span>
+        </div>
+      </section>
+
+      <section className="offer-strip">
+        <span>
+          <BadgePercent size={15} aria-hidden="true" />
+          Group Saver
+        </span>
+        <span>Late friend protection</span>
+        <span>Auto split</span>
+      </section>
+
+      <section className="surface-card">
+        <div className="section-title">
+          <div>
+            <span>Participants</span>
+            <h2>Live room</h2>
+          </div>
+          <Users size={19} aria-hidden="true" />
+        </div>
+
+        <div className="people-list">
+          {people.map((person) => (
+            <div className="person-row" key={person.id}>
+              <div className="person-avatar" style={{ background: person.color }}>
+                {person.name[0]}
+              </div>
+              <div>
+                <strong>{person.name}</strong>
+                <span>{person.role === "host" ? "Host payer" : person.status}</span>
+              </div>
+              <i className={person.status} />
+            </div>
+          ))}
+        </div>
+
+        {!lateJoined ? (
+          <button className="secondary-action full" type="button" onClick={onLateFriend}>
+            Simulate late friend joining
+          </button>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+function FoodView({
+  addItem,
+  people,
+  selectedParticipant,
+  setSelectedParticipant,
+}: {
+  addItem: (itemId: string) => void;
+  people: typeof participants;
+  selectedParticipant: string;
+  setSelectedParticipant: (participantId: string) => void;
+}) {
+  return (
+    <div className="view-stack">
+      <section className="view-heading">
+        <div>
+          <span>Food MCP catalog</span>
+          <h1>Restaurants near you</h1>
+        </div>
+        <select
+          aria-label="Ordering as"
+          value={selectedParticipant}
+          onChange={(event) => setSelectedParticipant(event.target.value)}
+        >
+          {people.map((person) => (
+            <option key={person.id} value={person.id}>
+              {person.name}
+            </option>
+          ))}
+        </select>
+      </section>
+
+      <section className="restaurant-rail" aria-label="Restaurant recommendations">
+        {restaurants.map((restaurant) => (
+          <article className="restaurant-card" key={restaurant.id}>
+            <img src={restaurant.image} alt="" />
+            <div>
+              <h2>{restaurant.name}</h2>
+              <p>{restaurant.cuisine}</p>
+              <span>
+                <Star size={13} aria-hidden="true" />
+                {restaurant.rating} · {restaurant.eta}
+              </span>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="surface-card">
+        <div className="section-title">
+          <div>
+            <span>Popular with this group</span>
+            <h2>Quick add</h2>
+          </div>
+          <Sparkles size={19} aria-hidden="true" />
+        </div>
+
+        <div className="menu-stack">
+          {menuItems.map((item) => {
+            const restaurant = getRestaurant(item.restaurantId);
+            return (
+              <article className="dish-row" key={item.id}>
+                <img src={item.image} alt="" />
+                <div>
+                  <strong>{item.name}</strong>
+                  <span>
+                    {restaurant.name} · {formatRupees(item.price)}
+                  </span>
+                  {item.popular ? <em>Popular</em> : null}
+                </div>
+                <button type="button" onClick={() => addItem(item.id)}>
+                  <Plus size={17} aria-hidden="true" />
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function CartView({
+  cart,
+  optimized,
+  people,
+  setOptimized,
+  summary,
+  updateQuantity,
+}: {
+  cart: CartLine[];
+  optimized: boolean;
+  people: typeof participants;
+  setOptimized: (value: boolean) => void;
+  summary: ReturnType<typeof summarizeCart>;
+  updateQuantity: (lineId: string, delta: number) => void;
+}) {
+  return (
+    <div className="view-stack">
+      <section className="optimizer-card">
+        <div>
+          <span>
+            <Bot size={15} aria-hidden="true" />
+            Invisible AI
+          </span>
+          <h1>Best Combo Mode</h1>
+          <p>
+            Consolidate compatible burger meals to save{" "}
+            {formatRupees(summary.rawFees - (summary.rawFees - 84))} on shared fees.
+          </p>
+        </div>
+        <button type="button" onClick={() => setOptimized(!optimized)}>
+          {optimized ? "Undo" : "Apply"}
+        </button>
+      </section>
+
+      <section className="surface-card">
+        <div className="section-title">
+          <div>
+            <span>Shared cart</span>
+            <h2>{cart.length} items added</h2>
+          </div>
+          <Truck size={19} aria-hidden="true" />
+        </div>
+
+        <div className="cart-stack">
+          {cart.map((line) => {
+            const item = getItem(line.itemId);
+            const restaurant = getRestaurant(item.restaurantId);
+            const person = people.find((entry) => entry.id === line.participantId);
+            return (
+              <article className="cart-row" key={line.id}>
+                <div>
+                  <strong>{item.name}</strong>
+                  <span>
+                    {person?.name} · {restaurant.name}
+                  </span>
+                  <em>{formatRupees(item.price * line.quantity)}</em>
+                </div>
+                <div className="qty-stepper">
+                  <button type="button" onClick={() => updateQuantity(line.id, -1)}>
+                    <Minus size={15} aria-hidden="true" />
+                  </button>
+                  <b>{line.quantity}</b>
+                  <button type="button" onClick={() => updateQuantity(line.id, 1)}>
+                    <Plus size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="total-card">
+        <Row label="Subtotal" value={formatRupees(summary.subtotal)} />
+        <Row label="Taxes" value={formatRupees(summary.tax)} />
+        <Row label="Delivery + platform" value={formatRupees(summary.fees)} />
+        <Row label="AI savings" value={formatRupees(summary.saved)} positive />
+      </section>
+    </div>
+  );
+}
+
+function SplitView({
+  copied,
+  onCopyInvite,
+  splits,
+  summary,
+}: {
+  copied: boolean;
+  onCopyInvite: () => void;
+  splits: ReturnType<typeof splitBill>;
+  summary: ReturnType<typeof summarizeCart>;
+}) {
+  return (
+    <div className="view-stack">
+      <section className="view-heading">
+        <div>
+          <span>One payer checkout</span>
+          <h1>Split settled</h1>
+        </div>
+        <WalletCards size={24} aria-hidden="true" />
+      </section>
+
+      <section className="surface-card">
+        <div className="section-title">
+          <div>
+            <span>Who owes what</span>
+            <h2>Auto calculated</h2>
+          </div>
+          <IndianRupee size={19} aria-hidden="true" />
+        </div>
+
+        <div className="split-stack">
+          {splits.map((split) => (
+            <article className="split-row" key={split.participant.id}>
+              <div className="person-avatar" style={{ background: split.participant.color }}>
+                {split.participant.name[0]}
+              </div>
+              <div>
+                <strong>{split.participant.name}</strong>
+                <span>
+                  Items {formatRupees(split.itemTotal)} · Fees{" "}
+                  {formatRupees(split.fees)}
+                </span>
+              </div>
+              <b>{formatRupees(split.owes)}</b>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="pay-card">
+        <span>Host pays Swiggy once</span>
+        <strong>{formatRupees(summary.total)}</strong>
+        <p>Participants reimburse through UPI, Splitwise, or wallet after checkout.</p>
+        <button className="primary-action full" type="button">
+          Open Swiggy checkout
+          <ChevronRight size={17} aria-hidden="true" />
+        </button>
+        <button className="secondary-action full" type="button" onClick={onCopyInvite}>
+          {copied ? <Check size={17} /> : <Copy size={17} />}
+          {copied ? "Copied invite" : "Copy room invite"}
+        </button>
+      </section>
+    </div>
+  );
+}
+
+function Row({
+  label,
+  positive,
+  value,
+}: {
+  label: string;
+  positive?: boolean;
+  value: string;
+}) {
+  return (
+    <div className={positive ? "total-row positive" : "total-row"}>
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
   );
 }

@@ -927,3 +927,571 @@ button {
     min-height: 38px;
   }
 }
+
+.swiggy-app {
+  position: relative;
+  display: grid;
+  width: min(100%, 430px);
+  min-height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff8f1;
+  box-shadow: 0 0 0 1px rgba(33, 26, 22, 0.08), 0 28px 90px rgba(33, 26, 22, 0.2);
+}
+
+.app-header {
+  z-index: 5;
+  display: grid;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(234, 223, 213, 0.9);
+  background: linear-gradient(180deg, #fffaf5, #fff0e5);
+}
+
+.location-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.location-row div:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.location-row span,
+.view-heading span,
+.section-title span,
+.powered-line,
+.checkout-bar span,
+.dish-row span,
+.cart-row span,
+.split-row span,
+.pay-card span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.location-row strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+}
+
+.brand-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: #18120f;
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.search-control {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(33, 26, 22, 0.07);
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.product-switcher,
+.offer-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.product-switcher::-webkit-scrollbar,
+.offer-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.product-switcher button,
+.offer-strip span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.product-switcher .selected {
+  color: #fff;
+  border-color: var(--orange);
+  background: var(--orange);
+}
+
+.app-screen {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 14px 148px;
+}
+
+.view-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.hero-room,
+.surface-card,
+.optimizer-card,
+.total-card,
+.pay-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 34px rgba(33, 26, 22, 0.08);
+}
+
+.hero-room {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  color: #fff;
+  background:
+    linear-gradient(135deg, rgba(252, 95, 23, 0.94), rgba(177, 51, 29, 0.9)),
+    url("https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80");
+  background-position: center;
+  background-size: cover;
+}
+
+.powered-line {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.hero-room h1,
+.view-heading h1,
+.optimizer-card h1 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 0;
+}
+
+.hero-room p,
+.optimizer-card p,
+.pay-card p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.room-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.primary-action,
+.secondary-action,
+.icon-action,
+.optimizer-card button,
+.checkout-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 950;
+}
+
+.primary-action,
+.checkout-bar button,
+.optimizer-card button {
+  color: #fff;
+  background: var(--orange);
+}
+
+.secondary-action {
+  color: var(--ink);
+  border-color: var(--line);
+  background: #fff;
+}
+
+.icon-action {
+  width: 42px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.full {
+  width: 100%;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.metric-grid div {
+  display: grid;
+  gap: 3px;
+  min-height: 76px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.metric-grid strong {
+  font-size: 19px;
+}
+
+.metric-grid span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.offer-strip span {
+  color: #8a3b04;
+  border-color: rgba(252, 95, 23, 0.2);
+  background: rgba(252, 95, 23, 0.08);
+}
+
+.surface-card,
+.total-card,
+.pay-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.section-title,
+.view-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-title h2,
+.view-heading h1 {
+  margin: 3px 0 0;
+}
+
+.section-title h2 {
+  font-size: 18px;
+}
+
+.people-list,
+.menu-stack,
+.cart-stack,
+.split-stack {
+  display: grid;
+  gap: 9px;
+}
+
+.person-row,
+.dish-row,
+.cart-row,
+.split-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffaf5;
+}
+
+.person-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 950;
+}
+
+.person-row div:nth-child(2),
+.dish-row div,
+.cart-row div:first-child,
+.split-row div:nth-child(2) {
+  display: grid;
+  gap: 3px;
+}
+
+.person-row i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.person-row i.ready {
+  background: var(--blue);
+}
+
+.person-row i.choosing {
+  background: #d69119;
+}
+
+.view-heading {
+  min-height: 58px;
+}
+
+.view-heading select {
+  max-width: 128px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 900;
+}
+
+.restaurant-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 78%;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.restaurant-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.restaurant-card {
+  position: relative;
+  min-height: 168px;
+  overflow: hidden;
+  border-radius: 8px;
+  color: #fff;
+  background: #211a16;
+}
+
+.restaurant-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+}
+
+.restaurant-card::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
+}
+
+.restaurant-card div {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+}
+
+.restaurant-card h2,
+.restaurant-card p {
+  margin: 0;
+}
+
+.restaurant-card span {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.dish-row img {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.dish-row em,
+.cart-row em {
+  width: max-content;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: var(--green);
+  background: rgba(19, 125, 103, 0.08);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.dish-row button,
+.qty-stepper button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(252, 95, 23, 0.26);
+  border-radius: 8px;
+  color: var(--orange);
+  background: #fff;
+}
+
+.optimizer-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  background: linear-gradient(180deg, rgba(19, 125, 103, 0.1), #fff 70%);
+}
+
+.optimizer-card span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green);
+  font-weight: 950;
+}
+
+.optimizer-card button {
+  padding: 0 14px;
+}
+
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-stepper b {
+  min-width: 18px;
+  text-align: center;
+}
+
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.total-row strong {
+  color: var(--ink);
+}
+
+.total-row.positive strong {
+  color: var(--green);
+}
+
+.split-row b {
+  font-size: 16px;
+}
+
+.pay-card {
+  text-align: center;
+}
+
+.pay-card strong {
+  font-size: 34px;
+}
+
+.checkout-bar {
+  position: absolute;
+  right: 12px;
+  bottom: 68px;
+  left: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid rgba(252, 95, 23, 0.22);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 16px 46px rgba(33, 26, 22, 0.2);
+}
+
+.checkout-bar div {
+  display: grid;
+  gap: 2px;
+}
+
+.checkout-bar strong {
+  font-size: 18px;
+}
+
+.checkout-bar button {
+  padding: 0 14px;
+}
+
+.tabbar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  background: rgba(255, 250, 245, 0.94);
+  backdrop-filter: blur(18px);
+}
+
+.tabbar button {
+  display: grid;
+  min-height: 64px;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.tabbar button.active {
+  color: var(--orange);
+}
+
+@media (max-width: 440px) {
+  .swiggy-app {
+    width: 100%;
+    box-shadow: none;
+  }
+}
